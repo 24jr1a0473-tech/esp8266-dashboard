@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ESP8266 Firebase Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #123456;
+        }
+
+        .relay {
+            background: white;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 350px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px #cccccc;
+        }
+
+        button {
+            padding: 12px 25px;
+            margin: 8px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .on {
+            background: green;
+        }
+
+        .off {
+            background: red;
+        }
+
+        #status {
+            color: #444;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>ESP8266 Firebase Dashboard</h1>
+    <p id="status">Connecting to Firebase...</p>
+
+    <div class="relay">
+        <h2>Relay 1</h2>
+        <p id="relay1">Status: OFF</p>
+        <button class="on" onclick="controlRelay('Relay1', true)">
+            ON
+        </button>
+        <button class="off" onclick="controlRelay('Relay1', false)">
+            OFF
+        </button>
+    </div>
+
+    <div class="relay">
+        <h2>Relay 2</h2>
+        <p id="relay2">Status: OFF</p>
+        <button class="on" onclick="controlRelay('Relay2', true)">
+            ON
+        </button>
+        <button class="off" onclick="controlRelay('Relay2', false)">
+            OFF
+        </button>
+    </div>
+
+    <script type="module">
+
+    import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+        getDatabase,
+        ref,
+        set,
+        onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    import {
+        getAuth,
+        signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // Replace these values with your Firebase Web App config
+
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_AUTH_DOMAIN",
+        databaseURL: "YOUR_DATABASE_URL",
+        projectId: "YOUR_PROJECT_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    const auth = getAuth(app);
+
+    // Enter your Firebase Email and Password
+
+    const email = "YOUR_EMAIL";
+    const password = "YOUR_PASSWORD";
+
+    signInWithEmailAndPassword(auth, email, password)
+    .then(() => {
+
+        document.getElementById("status").innerText =
+        "Firebase Connected Successfully";
+
+        // Read Relay 1 status
+        onValue(ref(database, "home/Relay1"), (snapshot) => {
+            const value = snapshot.val();
+            document.getElementById("relay1").innerText =
+            "Status: " + (value === true ? "ON" : "OFF");
+        });
+
+        // Read Relay 2 status
+        onValue(ref(database, "home/Relay2"), (snapshot) => {
+            const value = snapshot.val();
+            document.getElementById("relay2").innerText =
+            "Status: " + (value === true ? "ON" : "OFF");
+        });
+
+    })
+    .catch((error) => {
+        document.getElementById("status").innerText =
+        "Firebase Error: " + error.message;
+    });
+
+    // Control Relay
+
+    window.controlRelay = function(relay, value) {
+
+        if (!auth.currentUser) {
+            alert("Please wait for Firebase login");
+            return;
+        }
+
+        set(ref(database, "home/" + relay), value)
+        .then(() => {
+            console.log(relay + " updated");
+        })
+        .catch((error) => {
+            alert("Error: " + error.message);
+        });
+    };
+
+    </script>
+
+</body>
+</html>
