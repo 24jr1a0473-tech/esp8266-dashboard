@@ -97,11 +97,11 @@
     // Replace these values with your Firebase Web App config
 
     const firebaseConfig = {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_AUTH_DOMAIN",
-        databaseURL: "YOUR_DATABASE_URL",
-        projectId: "YOUR_PROJECT_ID",
-        appId: "YOUR_APP_ID"
+        apiKey: "AIzaSyDeuMmrJ_WUBNLH_RWpXXbABPEUbu4gTv8",
+        authDomain:  "home-automation-bae33.firebaseapp.com",
+        databaseURL: "https://home-automation-bae33-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "home-automation-bae33",
+        appId: "1:242409622608:web:0ed61698ba34bbffa29555",
     };
 
     const app = initializeApp(firebaseConfig);
@@ -109,9 +109,6 @@
     const auth = getAuth(app);
 
     // Enter your Firebase Email and Password
-
-    const email = "YOUR_EMAIL";
-    const password = "YOUR_PASSWORD";
 
     signInWithEmailAndPassword(auth, email, password)
     .then(() => {
