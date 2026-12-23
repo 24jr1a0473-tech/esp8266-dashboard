@@ -1,160 +1,371 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>ESP8266 Firebase Dashboard</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home Automation</title>
 
-    <style>
-        body {
-            font-family: Arial;
-            background: #eef2f7;
-            text-align: center;
-            padding: 20px;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        h1 {
-            color: #123456;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #172033;
+}
 
-        .relay {
-            background: white;
-            padding: 25px;
-            margin: 20px auto;
-            max-width: 350px;
-            border-radius: 15px;
-            box-shadow: 0 3px 10px #cccccc;
-        }
+.container {
+    max-width: 650px;
+    margin: 50px auto;
+    padding: 20px;
+}
 
-        button {
-            padding: 12px 25px;
-            margin: 8px;
-            border: none;
-            border-radius: 8px;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
 
-        .on {
-            background: green;
-        }
+.header h1 {
+    color: #123b70;
+}
 
-        .off {
-            background: red;
-        }
+.card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
 
-        #status {
-            color: #444;
-        }
-    </style>
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid #ccd3df;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    color: white;
+}
+
+.login-btn {
+    width: 100%;
+    background: #1769d2;
+    margin-top: 10px;
+}
+
+.logout-btn {
+    background: #555;
+}
+
+.relay {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.status {
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.on {
+    background: #16a34a;
+}
+
+.off {
+    background: #dc2626;
+}
+
+.hidden {
+    display: none;
+}
+
+#message {
+    text-align: center;
+    color: #dc2626;
+    margin-top: 12px;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 25px;
+}
+</style>
 </head>
 
 <body>
 
-    <h1>ESP8266 Firebase Dashboard</h1>
-    <p id="status">Connecting to Firebase...</p>
+<div class="container">
 
-    <div class="relay">
-        <h2>Relay 1</h2>
-        <p id="relay1">Status: OFF</p>
-        <button class="on" onclick="controlRelay('Relay1', true)">
-            ON
-        </button>
-        <button class="off" onclick="controlRelay('Relay1', false)">
-            OFF
-        </button>
+    <div class="header">
+        <h1>Smart Home Automation</h1>
+        <p>ESP8266 + Firebase IoT Project</p>
     </div>
 
-    <div class="relay">
-        <h2>Relay 2</h2>
-        <p id="relay2">Status: OFF</p>
-        <button class="on" onclick="controlRelay('Relay2', true)">
-            ON
+    <!-- LOGIN SECTION -->
+    <div class="card" id="loginSection">
+        <h2>Login</h2>
+        <p>Enter your Firebase account details</p>
+
+        <input type="email" id="email"
+        placeholder="Enter Email">
+
+        <input type="password" id="password"
+        placeholder="Enter Password">
+
+        <button class="login-btn" id="loginBtn">
+            Login
         </button>
-        <button class="off" onclick="controlRelay('Relay2', false)">
-            OFF
-        </button>
+
+        <p id="message"></p>
     </div>
 
-    <script type="module">
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboardSection" class="hidden">
 
-    import { initializeApp }
-    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        <div class="card">
+            <div class="relay">
+                <div>
+                    <h2>My Dashboard</h2>
+                    <p id="userEmail"></p>
+                </div>
 
-    import {
-        getDatabase,
-        ref,
-        set,
-        onValue
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+                <button class="logout-btn" id="logoutBtn">
+                    Logout
+                </button>
+            </div>
+        </div>
 
-    import {
-        getAuth,
-        signInWithEmailAndPassword
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        <!-- RELAY 1 -->
+        <div class="card">
+            <h2>Relay 1 - Bulb 1</h2>
+            <p class="status" id="status1">Status: Loading...</p>
 
-    // Replace these values with your Firebase Web App config
+            <button class="on"
+            onclick="controlRelay('Relay1', true)">
+                ON
+            </button>
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyDeuMmrJ_WUBNLH_RWpXXbABPEUbu4gTv8",
-        authDomain:  "home-automation-bae33.firebaseapp.com",
-        databaseURL: "https://home-automation-bae33-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "home-automation-bae33",
-        appId: "1:242409622608:web:0ed61698ba34bbffa29555",
-    };
+            <button class="off"
+            onclick="controlRelay('Relay1', false)">
+                OFF
+            </button>
+        </div>
 
-    const app = initializeApp(firebaseConfig);
-    const database = getDatabase(app);
-    const auth = getAuth(app);
+        <!-- RELAY 2 -->
+        <div class="card">
+            <h2>Relay 2 - Bulb 2</h2>
+            <p class="status" id="status2">Status: Loading...</p>
 
-    // Enter your Firebase Email and Password
+            <button class="on"
+            onclick="controlRelay('Relay2', true)">
+                ON
+            </button>
 
-    signInWithEmailAndPassword(auth, email, password)
-    .then(() => {
+            <button class="off"
+            onclick="controlRelay('Relay2', false)">
+                OFF
+            </button>
+        </div>
 
-        document.getElementById("status").innerText =
-        "Firebase Connected Successfully";
+        <div class="card">
+            <h3>Connection Status</h3>
+            <p id="connectionStatus">Checking...</p>
+        </div>
 
-        // Read Relay 1 status
-        onValue(ref(database, "home/Relay1"), (snapshot) => {
-            const value = snapshot.val();
-            document.getElementById("relay1").innerText =
-            "Status: " + (value === true ? "ON" : "OFF");
-        });
+    </div>
 
-        // Read Relay 2 status
-        onValue(ref(database, "home/Relay2"), (snapshot) => {
-            const value = snapshot.val();
-            document.getElementById("relay2").innerText =
-            "Status: " + (value === true ? "ON" : "OFF");
-        });
+    <div class="footer">
+        Smart Home Automation | ESP8266 IoT Project
+    </div>
 
-    })
-    .catch((error) => {
-        document.getElementById("status").innerText =
-        "Firebase Error: " + error.message;
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+    getDatabase,
+    ref,
+    set,
+    onValue
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+
+/* FIREBASE CONFIGURATION */
+
+const firebaseConfig = {
+    apiKey:  "AIzaSyDeuMmrJ_WUBNLH_RWpXXbABPEUbu4gTv8",
+    authDomain:  "home-automation-bae33.firebaseapp.com",
+    databaseURL: "https://home-automation-bae33-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "home-automation-bae33",
+    appId: "1:242409622608:web:0ed61698ba34bbffa29555",
+};
+
+
+/* INITIALIZE FIREBASE */
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const database = getDatabase(app);
+
+
+/* LOGIN */
+
+const loginBtn = document.getElementById("loginBtn");
+
+loginBtn.addEventListener("click", async () => {
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const message = document.getElementById("message");
+
+    if (!email || !password) {
+        message.textContent = "Please enter email and password.";
+        return;
+    }
+
+    loginBtn.disabled = true;
+    message.textContent = "Logging in...";
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+        message.textContent = "";
+
+    } catch (error) {
+        message.textContent = error.message;
+    } finally {
+        loginBtn.disabled = false;
+    }
+});
+
+
+/* AUTHENTICATION CHECK */
+
+let unsubscribeRelays = [];
+
+onAuthStateChanged(auth, (user) => {
+
+    unsubscribeRelays.forEach(unsubscribe => unsubscribe());
+    unsubscribeRelays = [];
+
+    if (user) {
+
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("dashboardSection").classList.remove("hidden");
+
+        document.getElementById("userEmail").textContent = user.email;
+
+        document.getElementById("connectionStatus").textContent =
+            "Connected to Firebase";
+
+        listenRelay("Relay1", "status1");
+        listenRelay("Relay2", "status2");
+
+    } else {
+
+        document.getElementById("loginSection").classList.remove("hidden");
+        document.getElementById("dashboardSection").classList.add("hidden");
+
+        document.getElementById("password").value = "";
+        document.getElementById("connectionStatus").textContent =
+            "Not connected";
+    }
+});
+
+
+/* REAL-TIME RELAY STATUS */
+
+function listenRelay(relayName, statusId) {
+
+    const relayRef = ref(database, "home/" + relayName);
+
+    const unsubscribe = onValue(relayRef, (snapshot) => {
+
+        const value = snapshot.val();
+
+        document.getElementById(statusId).textContent =
+            value === true ? "Status: ON" :
+            value === false ? "Status: OFF" :
+            "Status: Not set";
+
+    }, (error) => {
+
+        document.getElementById(statusId).textContent =
+            "Status unavailable";
+
+        document.getElementById("connectionStatus").textContent =
+            "Database error: " + error.message;
     });
 
-    // Control Relay
+    unsubscribeRelays.push(unsubscribe);
+}
 
-    window.controlRelay = function(relay, value) {
 
-        if (!auth.currentUser) {
-            alert("Please wait for Firebase login");
-            return;
-        }
+/* CONTROL RELAYS */
 
-        set(ref(database, "home/" + relay), value)
-        .then(() => {
-            console.log(relay + " updated");
-        })
-        .catch((error) => {
-            alert("Error: " + error.message);
-        });
-    };
+window.controlRelay = async function(relayName, state) {
 
-    </script>
+    if (!auth.currentUser) {
+        alert("Please login first.");
+        return;
+    }
+
+    try {
+
+        await set(
+            ref(database, "home/" + relayName),
+            state
+        );
+
+    } catch (error) {
+
+        alert("Relay control failed: " + error.message);
+    }
+};
+
+
+/* LOGOUT */
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+
+    try {
+        await signOut(auth);
+    } catch (error) {
+        alert(error.message);
+    }
+
+});
+
+</script>
 
 </body>
 </html>
